@@ -39,7 +39,7 @@ in `project.yml`.
 
 | Tab | What it does |
 |---|---|
-| Today | What needs attention: upcoming appointments, open tasks, latest updates |
+| Today | What needs attention: care insights, today's med checklist, visit scribe, appointments, tasks, updates |
 | Emergency | The live emergency profile; one-page PDF export for the ER intake desk |
 | Vault | Scan any document, on-device OCR, browse by category, search |
 | Circle | Shared timeline, assignable tasks, family members |

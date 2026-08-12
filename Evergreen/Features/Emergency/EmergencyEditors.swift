@@ -190,7 +190,7 @@ struct MedicationEditorView: View {
             return "Shown on Today as: as needed (not tracked)."
         }
         if parsed.slots.isEmpty {
-            return "No daily rhythm recognized — won't appear on the Today checklist."
+            return "Not a daily schedule — won't appear on the Today checklist."
         }
         let names = parsed.slots.map(\.displayName).joined(separator: ", ")
         return "Shown on Today's checklist: \(names)."
