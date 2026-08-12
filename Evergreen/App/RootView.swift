@@ -6,20 +6,49 @@ struct RootView: View {
     @AppStorage("hasSeenPaywall") private var hasSeenPaywall = false
     @State private var showingPaywall = false
 
+    @Environment(AppLock.self) private var appLock
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
-        if hasCompletedOnboarding {
-            MainTabView()
-                .onAppear {
-                    if !hasSeenPaywall {
-                        showingPaywall = true
-                        hasSeenPaywall = true
+        ZStack {
+            if hasCompletedOnboarding {
+                MainTabView()
+                    .onAppear {
+                        if !hasSeenPaywall {
+                            showingPaywall = true
+                            hasSeenPaywall = true
+                        }
                     }
+                    .sheet(isPresented: $showingPaywall) {
+                        PaywallView()
+                    }
+            } else {
+                OnboardingView()
+            }
+
+            // Redact the app-switcher snapshot while auth UI is not up.
+            if scenePhase != .active, hasCompletedOnboarding, !appLock.isLocked {
+                PrivacyShieldView()
+                    .transition(.opacity)
+            }
+
+            if appLock.isLocked {
+                LockScreenView {
+                    await appLock.unlock()
                 }
-                .sheet(isPresented: $showingPaywall) {
-                    PaywallView()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background:
+                appLock.lockIfEnabled()
+            case .active:
+                if appLock.isLocked {
+                    Task { await appLock.unlock() }
                 }
-        } else {
-            OnboardingView()
+            default:
+                break
+            }
         }
     }
 }
@@ -46,5 +75,6 @@ struct MainTabView: View {
 #Preview {
     RootView()
         .environment(SubscriptionManager())
+        .environment(AppLock())
         .modelContainer(PreviewData.container)
 }

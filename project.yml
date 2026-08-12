@@ -16,6 +16,7 @@ settings:
     INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
     INFOPLIST_KEY_NSCameraUsageDescription: Evergreen uses the camera to scan documents, insurance cards, and pill bottles into your family vault.
     INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Evergreen lets you add existing photos of documents to your family vault.
+    INFOPLIST_KEY_NSFaceIDUsageDescription: Evergreen can require Face ID to unlock your family's care information.
 
 packages:
   EvergreenCore:
@@ -40,6 +41,9 @@ targets:
         com.apple.developer.icloud-container-identifiers:
           - iCloud.com.example.evergreen.app
         aps-environment: development
+        # Encrypt app files at rest; readable only after first unlock so
+        # background CloudKit sync keeps working.
+        com.apple.developer.default-data-protection: NSFileProtectionCompleteUntilFirstUserAuthentication
 
   EvergreenTests:
     type: bundle.unit-test

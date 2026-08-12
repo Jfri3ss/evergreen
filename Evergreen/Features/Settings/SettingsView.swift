@@ -3,10 +3,21 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(SubscriptionManager.self) private var subscriptions
+    @AppStorage(AppLock.enabledKey) private var appLockEnabled = false
 
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Toggle(isOn: $appLockEnabled) {
+                        Label("Require Face ID", systemImage: "faceid")
+                    }
+                } header: {
+                    Text("Security")
+                } footer: {
+                    Text("Locks Evergreen when you leave the app. Uses Face ID, Touch ID, or your passcode.")
+                }
+
                 Section("Evergreen Family Plan") {
                     if subscriptions.isSubscribed {
                         Label("Active — thank you", systemImage: "checkmark.seal.fill")

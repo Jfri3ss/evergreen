@@ -57,7 +57,9 @@ struct EmergencyProfileView: View {
                 editor.view
             }
             .sheet(item: $exportItem) { item in
-                ActivityView(items: item.items)
+                ActivityView(items: item.items) {
+                    ExportJanitor.sweep()
+                }
             }
         }
     }

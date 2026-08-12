@@ -28,11 +28,18 @@ struct EvergreenApp: App {
     }()
 
     @State private var subscriptions = SubscriptionManager()
+    @State private var appLock = AppLock()
+
+    init() {
+        // Backstop: clear any exported PDFs that survived a previous session.
+        ExportJanitor.sweep()
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(subscriptions)
+                .environment(appLock)
                 .tint(Theme.accent)
         }
         .modelContainer(container)
