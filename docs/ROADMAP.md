@@ -30,6 +30,10 @@
 - [x] Local notifications: dose reminders per slot (user-adjustable times),
   refill alerts (week-out + due day), appointment prep the evening before
   (NotificationPlanner, unit-tested; opt-in, requested in context)
+- [x] Contact picker for the care team (out-of-process system UI, no
+  Contacts permission needed)
+- [x] Add appointments to the family calendar via the system event editor
+  (out-of-process on iOS 17+, no Calendar permission needed)
 - [ ] Summary quality upgrade: on-device LLM (Foundation Models) behind the same
   parser signature, heuristics as offline fallback
 - [ ] Pill-bottle photo → structured medication entry (Vision + LLM parse;

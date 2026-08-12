@@ -11,6 +11,7 @@ struct TodayView: View {
 
     @State private var showingSettings = false
     @State private var showingScribe = false
+    @State private var calendarDraft: CalendarEventDraft?
 
     private var recipient: CareRecipient? { recipients.first }
 
@@ -83,13 +84,29 @@ struct TodayView: View {
                             SectionHeader(title: "Coming up", systemImage: "calendar")
                             ForEach(upcomingAppointments) { entry in
                                 Card {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(entry.title).font(.evergreenHeadline)
-                                        Text(entry.date.formatted(date: .abbreviated, time: .shortened))
-                                            .font(.footnote).foregroundStyle(.secondary)
-                                        if !entry.location.isEmpty {
-                                            Text(entry.location).font(.footnote).foregroundStyle(.secondary)
+                                    HStack(alignment: .top) {
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(entry.title).font(.evergreenHeadline)
+                                            Text(entry.date.formatted(date: .abbreviated, time: .shortened))
+                                                .font(.footnote).foregroundStyle(.secondary)
+                                            if !entry.location.isEmpty {
+                                                Text(entry.location).font(.footnote).foregroundStyle(.secondary)
+                                            }
                                         }
+                                        Spacer()
+                                        Button {
+                                            calendarDraft = CalendarEventDraft(
+                                                title: entry.title,
+                                                date: entry.date,
+                                                location: entry.location,
+                                                notes: entry.body
+                                            )
+                                        } label: {
+                                            Image(systemName: "calendar.badge.plus")
+                                                .foregroundStyle(Theme.accent)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel("Add \(entry.title) to Calendar")
                                     }
                                 }
                             }
@@ -155,6 +172,10 @@ struct TodayView: View {
             }
             .fullScreenCover(isPresented: $showingScribe) {
                 VisitScribeView()
+            }
+            .sheet(item: $calendarDraft) { draft in
+                CalendarEventComposer(draft: draft)
+                    .ignoresSafeArea()
             }
         }
     }

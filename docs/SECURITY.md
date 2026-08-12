@@ -44,6 +44,9 @@ Neither exists in v1; revisit at those decision gates.
 - Reminders are **local notifications only** (no push server). Note: dose reminders
   name medications on the Lock Screen; whether previews show when locked follows the
   user's iOS "Show Previews" setting. Reminders are opt-in and one toggle to disable.
+- Contacts and Calendar are reached only through **out-of-process system pickers**
+  (CNContactPickerViewController, EKEventEditViewController): the app never requests
+  Contacts/Calendar permission and receives only what the user explicitly selects.
 
 ### Deferred (with trigger points)
 - Field-level encryption (CryptoKit) for the most sensitive strings — when we add

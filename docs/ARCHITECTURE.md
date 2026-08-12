@@ -67,6 +67,7 @@ Evergreen/
     Vault/        scanner, OCR, document browser, Q&A, smart import
     Circle/       timeline, tasks, members
     Scribe/       consent → record → review; posts summary, vaults transcript
+    Shared/       out-of-process system pickers (contacts, calendar event)
     Paywall/
     Settings/
   Services/       StoreKit 2, app lock, visit recorder, widget bridge,

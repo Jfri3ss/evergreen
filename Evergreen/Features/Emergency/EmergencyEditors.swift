@@ -360,6 +360,7 @@ struct ContactEditorView: View {
     @State private var specialty: String
     @State private var phone: String
     @State private var organization: String
+    @State private var showingContactPicker = false
 
     init(recipient: CareRecipient, existing: CareContact? = nil) {
         self.recipient = recipient
@@ -378,6 +379,18 @@ struct ContactEditorView: View {
             canSave: !name.isEmpty,
             onSave: save
         ) {
+            Button {
+                showingContactPicker = true
+            } label: {
+                Label("Choose from Contacts", systemImage: "person.crop.circle.badge.plus")
+            }
+            .sheet(isPresented: $showingContactPicker) {
+                ContactPickerView { picked in
+                    if !picked.name.isEmpty { name = picked.name }
+                    if !picked.phone.isEmpty { phone = picked.phone }
+                    if !picked.organization.isEmpty { organization = picked.organization }
+                }
+            }
             TextField("Name", text: $name)
             Picker("Role", selection: $role) {
                 ForEach(ContactRole.allCases) { Text($0.rawValue).tag($0) }

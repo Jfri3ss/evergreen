@@ -56,6 +56,7 @@ struct CircleView: View {
 struct TimelineListView: View {
     @Query(sort: \TimelineEntry.date, order: .reverse) private var entries: [TimelineEntry]
     @Environment(\.modelContext) private var context
+    @State private var calendarDraft: CalendarEventDraft?
 
     var body: some View {
         if entries.isEmpty {
@@ -91,12 +92,30 @@ struct TimelineListView: View {
                         }
                     }
                     .padding(.vertical, 2)
+                    .contextMenu {
+                        if entry.kind == .appointment && entry.date > .now {
+                            Button {
+                                calendarDraft = CalendarEventDraft(
+                                    title: entry.title,
+                                    date: entry.date,
+                                    location: entry.location,
+                                    notes: entry.body
+                                )
+                            } label: {
+                                Label("Add to Calendar", systemImage: "calendar.badge.plus")
+                            }
+                        }
+                    }
                 }
                 .onDelete { offsets in
                     for index in offsets { context.delete(entries[index]) }
                 }
             }
             .listStyle(.plain)
+            .sheet(item: $calendarDraft) { draft in
+                CalendarEventComposer(draft: draft)
+                    .ignoresSafeArea()
+            }
         }
     }
 }
