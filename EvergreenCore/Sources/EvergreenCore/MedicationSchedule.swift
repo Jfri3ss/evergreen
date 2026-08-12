@@ -123,11 +123,13 @@ public enum MedicationScheduleParser {
 
     /// Doses per day, if the text states one ("twice daily", "every 8 hours", "TID").
     private static func frequencyCount(in text: String) -> Int? {
-        if let hours = firstCapturedInt(in: text, pattern: "every\\s*([0-9]{1,2})\\s*(?:hours|hour|hrs|hr|h)\\b"), hours > 0 {
+        if let hours = firstCapturedInt(in: text, pattern: "every\\s*([0-9]{1,2})\\s*(?:hours|hour|hrs|hr|h)\\b")
+            ?? firstCapturedInt(in: text, pattern: "\\bq\\s*([0-9]{1,2})\\s*h\\b"),
+           hours > 0 {
             return max(1, min(4, 24 / hours))
         }
         if containsAny(text, ["four times", "4 times", "4x"]) || containsWord(text, "qid") { return 4 }
-        if containsAny(text, ["three times", "3 times", "3x", "thrice"]) || containsWord(text, "tid") { return 3 }
+        if containsAny(text, ["three times", "3 times", "3x", "thrice", "with meals", "with each meal", "every meal"]) || containsWord(text, "tid") { return 3 }
         if containsAny(text, ["twice", "two times", "2 times", "2x"]) || containsWord(text, "bid") { return 2 }
         if containsAny(text, ["once", "daily", "every day", "each day", "a day", "per day"]) || containsWord(text, "qd") { return 1 }
         return nil
@@ -142,7 +144,7 @@ public enum MedicationScheduleParser {
                   let meridiemRange = Range(match.range(at: 2), in: text),
                   let hour = Int(text[hourRange]) else { return nil }
             if text[meridiemRange] == "a" {
-                return .morning
+                return hour == 12 ? .bedtime : .morning  // 12 am is midnight
             }
             switch hour {
             case 12, 1...4: return .midday

@@ -33,6 +33,24 @@ final class MedicationScheduleParserTests: XCTestCase {
     func testClinicalAbbreviations() {
         XCTAssertEqual(slots("BID"), [.morning, .evening])
         XCTAssertEqual(slots("Take 1 tab TID"), [.morning, .midday, .evening])
+        XCTAssertEqual(slots("q12h"), [.morning, .evening])
+        XCTAssertEqual(slots("Take q8h"), [.morning, .midday, .evening])
+    }
+
+    func testWithMealsMeansThreeTimesDaily() {
+        XCTAssertEqual(slots("With meals"), [.morning, .midday, .evening])
+        XCTAssertEqual(slots("Take one tablet with each meal"), [.morning, .midday, .evening])
+    }
+
+    func testPharmacySigLinesParse() {
+        // What MedicationLabelParser hands over from a scanned bottle.
+        XCTAssertEqual(slots("Take one tablet by mouth twice daily"), [.morning, .evening])
+        XCTAssertEqual(slots("Take 1 capsule by mouth at bedtime"), [.bedtime])
+    }
+
+    func testMidnightIsBedtimeNotMorning() {
+        XCTAssertEqual(slots("12am"), [.bedtime])
+        XCTAssertEqual(slots("10 am"), [.morning])
     }
 
     // MARK: Explicit slot words
