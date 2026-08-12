@@ -7,10 +7,10 @@ struct SettingsView: View {
     @Environment(SubscriptionManager.self) private var subscriptions
     @AppStorage(AppLock.enabledKey) private var appLockEnabled = false
     @AppStorage(NotificationScheduler.enabledKey) private var remindersEnabled = false
-    @AppStorage("reminders.slot.morning") private var morningMinutes = 8 * 60
-    @AppStorage("reminders.slot.midday") private var middayMinutes = 12 * 60 + 30
-    @AppStorage("reminders.slot.evening") private var eveningMinutes = 18 * 60
-    @AppStorage("reminders.slot.bedtime") private var bedtimeMinutes = 21 * 60 + 30
+    @AppStorage(NotificationScheduler.slotMinutesKey(.morning)) private var morningMinutes = 8 * 60
+    @AppStorage(NotificationScheduler.slotMinutesKey(.midday)) private var middayMinutes = 12 * 60 + 30
+    @AppStorage(NotificationScheduler.slotMinutesKey(.evening)) private var eveningMinutes = 18 * 60
+    @AppStorage(NotificationScheduler.slotMinutesKey(.bedtime)) private var bedtimeMinutes = 21 * 60 + 30
     @Query private var recipients: [CareRecipient]
 
     var body: some View {
@@ -41,21 +41,6 @@ struct SettingsView: View {
                 } footer: {
                     Text("Dose reminders at these times, refill alerts a week out and on the due day, and a heads-up the evening before appointments. All local to this device.")
                 }
-                .onChange(of: remindersEnabled) { _, enabled in
-                    if enabled {
-                        Task {
-                            if await NotificationScheduler.enable(for: recipients.first) == false {
-                                remindersEnabled = false  // permission declined
-                            }
-                        }
-                    } else {
-                        NotificationScheduler.disable()
-                    }
-                }
-                .onChange(of: morningMinutes) { rescheduleReminders() }
-                .onChange(of: middayMinutes) { rescheduleReminders() }
-                .onChange(of: eveningMinutes) { rescheduleReminders() }
-                .onChange(of: bedtimeMinutes) { rescheduleReminders() }
 
                 Section("Evergreen Family Plan") {
                     if subscriptions.isSubscribed {
@@ -93,6 +78,23 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            // On the List, not the Section: modifiers wrapping a Section can
+            // break List's special-case section handling.
+            .onChange(of: remindersEnabled) { _, enabled in
+                if enabled {
+                    Task {
+                        if await NotificationScheduler.enable(for: recipients.first) == false {
+                            remindersEnabled = false  // permission declined
+                        }
+                    }
+                } else {
+                    NotificationScheduler.disable()
+                }
+            }
+            .onChange(of: morningMinutes) { rescheduleReminders() }
+            .onChange(of: middayMinutes) { rescheduleReminders() }
+            .onChange(of: eveningMinutes) { rescheduleReminders() }
+            .onChange(of: bedtimeMinutes) { rescheduleReminders() }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
