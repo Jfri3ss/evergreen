@@ -1,0 +1,44 @@
+name: Evergreen
+options:
+  bundleIdPrefix: com.example.evergreen
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: true
+    INFOPLIST_KEY_CFBundleDisplayName: Evergreen
+    INFOPLIST_KEY_UILaunchScreen_Generation: true
+    INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+    INFOPLIST_KEY_NSCameraUsageDescription: Evergreen uses the camera to scan documents, insurance cards, and pill bottles into your family vault.
+    INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Evergreen lets you add existing photos of documents to your family vault.
+
+targets:
+  Evergreen:
+    type: application
+    platform: iOS
+    sources:
+      - Evergreen
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.evergreen.app
+        ENABLE_PREVIEWS: true
+    entitlements:
+      path: Evergreen/Evergreen.entitlements
+      properties:
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.example.evergreen.app
+        aps-environment: development
+
+  EvergreenTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - EvergreenTests
+    dependencies:
+      - target: Evergreen
