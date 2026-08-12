@@ -7,6 +7,7 @@ struct TodayView: View {
     @Query private var recipients: [CareRecipient]
     @Query(sort: \TimelineEntry.date, order: .reverse) private var allEntries: [TimelineEntry]
     @Query(sort: \CareTask.createdAt, order: .reverse) private var allTasks: [CareTask]
+    @Query(sort: \DoseLogEntry.takenAt, order: .reverse) private var doseLog: [DoseLogEntry]
 
     @State private var showingSettings = false
     @State private var showingScribe = false
@@ -38,7 +39,11 @@ struct TodayView: View {
         let appointments = upcomingAppointments.map {
             CareInsightEngine.AppointmentInfo(title: $0.title, date: $0.date)
         }
-        return CareInsightEngine.insights(medications: meds, appointments: appointments)
+        return CareInsightEngine.insights(
+            medications: meds,
+            appointments: appointments,
+            lastDoseLoggedAt: doseLog.first?.takenAt
+        )
     }
 
     var body: some View {
@@ -65,6 +70,10 @@ struct TodayView: View {
                                 }
                             }
                         }
+                    }
+
+                    if let recipient {
+                        MedsTodaySection(recipient: recipient)
                     }
 
                     scribeCard
@@ -179,6 +188,7 @@ struct TodayView: View {
         case .refillDue: "pills.circle.fill"
         case .missingInfo: "questionmark.circle.fill"
         case .appointmentPrep: "calendar.circle.fill"
+        case .doseTracking: "clock.badge.exclamationmark"
         }
     }
 

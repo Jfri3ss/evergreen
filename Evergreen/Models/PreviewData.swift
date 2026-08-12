@@ -6,8 +6,8 @@ import SwiftData
 enum PreviewData {
     static let container: ModelContainer = {
         let schema = Schema([
-            CareRecipient.self, Medication.self, Allergy.self, Condition.self,
-            CareContact.self, InsurancePolicy.self, VaultDocument.self,
+            CareRecipient.self, Medication.self, DoseLogEntry.self, Allergy.self,
+            Condition.self, CareContact.self, InsurancePolicy.self, VaultDocument.self,
             DocumentPage.self, TimelineEntry.self, CareTask.self, CircleMember.self,
         ])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
@@ -26,6 +26,9 @@ enum PreviewData {
         let metoprolol = Medication(name: "Metoprolol", dosage: "50 mg", schedule: "Twice daily")
         metoprolol.purpose = "Blood pressure"
         metoprolol.recipient = mom
+
+        let morningDose = DoseLogEntry(slot: .morning)
+        morningDose.medication = metoprolol
 
         let metformin = Medication(name: "Metformin", dosage: "500 mg", schedule: "With dinner")
         metformin.purpose = "Type 2 diabetes"

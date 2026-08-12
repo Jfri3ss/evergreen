@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import EvergreenCore
 
 /// Which editor sheet is open on the emergency profile. Each case carries the
 /// recipient and, when editing, the existing item (nil means "add new").
@@ -157,11 +158,17 @@ struct MedicationEditorView: View {
             canSave: !name.isEmpty,
             onSave: save
         ) {
-            TextField("Medication name", text: $name)
-            TextField("Dosage (e.g. 50 mg)", text: $dosage)
-            TextField("Schedule (e.g. twice daily)", text: $schedule)
-            TextField("What it's for", text: $purpose)
-            TextField("Prescribed by", text: $prescribedBy)
+            Section {
+                TextField("Medication name", text: $name)
+                TextField("Dosage (e.g. 50 mg)", text: $dosage)
+                TextField("Schedule (e.g. twice daily)", text: $schedule)
+                TextField("What it's for", text: $purpose)
+                TextField("Prescribed by", text: $prescribedBy)
+            } footer: {
+                if !schedule.isEmpty {
+                    Text(schedulePreview)
+                }
+            }
             Section {
                 Toggle("Track refills", isOn: $tracksRefills)
                 if tracksRefills {
@@ -174,6 +181,19 @@ struct MedicationEditorView: View {
                 Toggle("Currently taking", isOn: $isActive)
             }
         }
+    }
+
+    /// Live feedback on how the free-text schedule lands on the Today checklist.
+    private var schedulePreview: String {
+        let parsed = MedicationScheduleParser.parse(schedule)
+        if parsed.asNeeded {
+            return "Shown on Today as: as needed (not tracked)."
+        }
+        if parsed.slots.isEmpty {
+            return "No daily rhythm recognized — won't appear on the Today checklist."
+        }
+        let names = parsed.slots.map(\.displayName).joined(separator: ", ")
+        return "Shown on Today's checklist: \(names)."
     }
 
     private func save() {

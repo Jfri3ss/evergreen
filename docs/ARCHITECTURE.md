@@ -33,7 +33,7 @@ Decision deferred until v1 ships; the models are written CloudKit-compatible
 ## Data model
 
 ```
-CareRecipient (the parent) 1 ── * Medication
+CareRecipient (the parent) 1 ── * Medication 1 ── * DoseLogEntry (one "mark taken" per slot/day)
                             1 ── * Allergy
                             1 ── * Condition
                             1 ── * CareContact      (doctors, pharmacy, POA holder)
@@ -52,8 +52,9 @@ be stale.
 
 ```
 EvergreenCore/    local SwiftPM package: pure-Foundation domain logic
-  Sources/        vault Q&A engine, medication-label parser,
-                  insurance-card parser, emergency summary formatter
+  Sources/        vault Q&A engine, medication-label parser, insurance-card
+                  parser, emergency summary formatter, schedule parser +
+                  dose checklist, care-insight engine
   Tests/          runs on any platform (verified on Linux) — `swift test`
 Evergreen/
   App/            entry point, root tab shell, paywall gate

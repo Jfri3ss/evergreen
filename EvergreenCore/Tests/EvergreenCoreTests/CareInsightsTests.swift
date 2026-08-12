@@ -70,6 +70,52 @@ final class CareInsightsTests: XCTestCase {
         XCTAssertFalse(insights[0].detail.contains("Metformin"))
     }
 
+    func testStaleDoseLogProducesInsight() {
+        let insights = CareInsightEngine.insights(
+            medications: [.init(name: "Metoprolol", dosage: "50 mg", schedule: "Twice daily")],
+            appointments: [],
+            lastDoseLoggedAt: days(-4),
+            now: now
+        )
+
+        XCTAssertEqual(insights.count, 1)
+        XCTAssertEqual(insights[0].kind, .doseTracking)
+        XCTAssertTrue(insights[0].title.contains("4 days"))
+    }
+
+    func testRecentDoseLogProducesNothing() {
+        let insights = CareInsightEngine.insights(
+            medications: [.init(name: "Metoprolol", dosage: "50 mg", schedule: "Twice daily")],
+            appointments: [],
+            lastDoseLoggedAt: days(-1),
+            now: now
+        )
+
+        XCTAssertTrue(insights.isEmpty)
+    }
+
+    func testNeverLoggedNeverNags() {
+        let insights = CareInsightEngine.insights(
+            medications: [.init(name: "Metoprolol", dosage: "50 mg", schedule: "Twice daily")],
+            appointments: [],
+            lastDoseLoggedAt: nil,
+            now: now
+        )
+
+        XCTAssertTrue(insights.isEmpty)
+    }
+
+    func testOnlyAsNeededMedsDontTriggerDoseInsight() {
+        let insights = CareInsightEngine.insights(
+            medications: [.init(name: "Nitroglycerin", dosage: "0.4 mg", schedule: "As needed")],
+            appointments: [],
+            lastDoseLoggedAt: days(-10),
+            now: now
+        )
+
+        XCTAssertTrue(insights.isEmpty)
+    }
+
     func testSnapshotCodableRoundTrip() throws {
         let snapshot = EmergencySnapshot(
             name: "June Alvarez",

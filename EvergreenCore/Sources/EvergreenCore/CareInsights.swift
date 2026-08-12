@@ -7,6 +7,7 @@ public struct CareInsight: Equatable {
         case refillDue
         case missingInfo
         case appointmentPrep
+        case doseTracking
     }
 
     public let kind: Kind
@@ -48,6 +49,7 @@ public enum CareInsightEngine {
     public static func insights(
         medications: [MedicationInfo],
         appointments: [AppointmentInfo],
+        lastDoseLoggedAt: Date? = nil,
         now: Date = .now,
         calendar: Calendar = .current
     ) -> [CareInsight] {
@@ -67,6 +69,24 @@ public enum CareInsightEngine {
                     kind: .refillDue,
                     title: "\(med.name) refill due \(days == 0 ? "today" : "in \(days) day\(days == 1 ? "" : "s")")",
                     detail: "Request it now so there's no gap in doses."
+                ))
+            }
+        }
+
+        // Only nudge families that use dose tracking (lastDoseLoggedAt exists) and
+        // have meds with a daily rhythm — never nag someone into a feature.
+        if let lastLog = lastDoseLoggedAt,
+           medications.contains(where: { MedicationScheduleParser.parse($0.schedule).isScheduled }) {
+            let days = calendar.dateComponents(
+                [.day],
+                from: calendar.startOfDay(for: lastLog),
+                to: calendar.startOfDay(for: now)
+            ).day ?? 0
+            if days >= 3 {
+                results.append(CareInsight(
+                    kind: .doseTracking,
+                    title: "No doses marked in \(days) days",
+                    detail: "If someone else is handling meds, ask how it's going. The checklist is below."
                 ))
             }
         }

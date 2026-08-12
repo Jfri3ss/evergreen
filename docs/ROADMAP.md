@@ -24,6 +24,9 @@
   (CareInsightEngine, unit-tested)
 - [x] Lock Screen + Home Screen widget: emergency profile one tap away
   (app-group snapshot bridge, deep link)
+- [x] Medication schedules: free-text schedule parsed into dose slots
+  (MedicationScheduleParser, unit-tested), Today's meds checklist with
+  one-tap dose logging, and a "no doses marked" insight
 - [ ] Summary quality upgrade: on-device LLM (Foundation Models) behind the same
   parser signature, heuristics as offline fallback
 - [ ] Pill-bottle photo → structured medication entry (Vision + LLM parse;

@@ -7,6 +7,7 @@ struct EvergreenApp: App {
         let schema = Schema([
             CareRecipient.self,
             Medication.self,
+            DoseLogEntry.self,
             Allergy.self,
             Condition.self,
             CareContact.self,
