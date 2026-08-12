@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import EvergreenCore
 
 /// Home: what needs attention now. Judged on usefulness at a glance, not engagement.
 struct TodayView: View {
@@ -8,6 +9,7 @@ struct TodayView: View {
     @Query(sort: \CareTask.createdAt, order: .reverse) private var allTasks: [CareTask]
 
     @State private var showingSettings = false
+    @State private var showingScribe = false
 
     private var recipient: CareRecipient? { recipients.first }
 
@@ -26,6 +28,19 @@ struct TodayView: View {
         Array(allEntries.filter { $0.kind != .appointment || $0.date < .now }.prefix(3))
     }
 
+    private var insights: [CareInsight] {
+        guard let recipient else { return [] }
+        let meds = (recipient.medications ?? []).filter(\.isActive).map {
+            CareInsightEngine.MedicationInfo(
+                name: $0.name, dosage: $0.dosage, schedule: $0.schedule, refillDue: $0.refillDueDate
+            )
+        }
+        let appointments = upcomingAppointments.map {
+            CareInsightEngine.AppointmentInfo(title: $0.title, date: $0.date)
+        }
+        return CareInsightEngine.insights(medications: meds, appointments: appointments)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -33,6 +48,26 @@ struct TodayView: View {
                     if let recipient {
                         readinessCard(recipient)
                     }
+
+                    if !insights.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            SectionHeader(title: "Needs attention", systemImage: "bell.badge")
+                            ForEach(Array(insights.enumerated()), id: \.offset) { _, insight in
+                                Card(tint: insight.kind == .refillDue ? Theme.alertSoft : Theme.accentSoft) {
+                                    HStack(alignment: .top, spacing: 12) {
+                                        Image(systemName: iconName(for: insight.kind))
+                                            .foregroundStyle(insight.kind == .refillDue ? Theme.alert : Theme.accent)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(insight.title).font(.evergreenHeadline)
+                                            Text(insight.detail).font(.footnote).foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    scribeCard
 
                     if !upcomingAppointments.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -109,6 +144,41 @@ struct TodayView: View {
             .sheet(isPresented: $showingSettings) {
                 SettingsView()
             }
+            .fullScreenCover(isPresented: $showingScribe) {
+                VisitScribeView()
+            }
+        }
+    }
+
+    private var scribeCard: some View {
+        Button {
+            showingScribe = true
+        } label: {
+            Card(tint: Theme.accentSoft) {
+                HStack(spacing: 12) {
+                    Image(systemName: "waveform.badge.mic")
+                        .font(.title2)
+                        .foregroundStyle(Theme.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("At the doctor?").font(.evergreenHeadline)
+                        Text("Record the visit and get a summary the whole family can read.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.footnote)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func iconName(for kind: CareInsight.Kind) -> String {
+        switch kind {
+        case .refillDue: "pills.circle.fill"
+        case .missingInfo: "questionmark.circle.fill"
+        case .appointmentPrep: "calendar.circle.fill"
         }
     }
 

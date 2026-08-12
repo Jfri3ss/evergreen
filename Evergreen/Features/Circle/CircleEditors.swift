@@ -16,7 +16,7 @@ struct TimelineComposerView: View {
         NavigationStack {
             Form {
                 Picker("Type", selection: $kind) {
-                    ForEach(TimelineKind.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(TimelineKind.composable) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
 

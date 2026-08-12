@@ -133,6 +133,8 @@ struct MedicationEditorView: View {
     @State private var purpose: String
     @State private var prescribedBy: String
     @State private var isActive: Bool
+    @State private var tracksRefills: Bool
+    @State private var refillDueDate: Date
 
     init(recipient: CareRecipient, existing: Medication? = nil) {
         self.recipient = recipient
@@ -143,6 +145,9 @@ struct MedicationEditorView: View {
         _purpose = State(initialValue: existing?.purpose ?? "")
         _prescribedBy = State(initialValue: existing?.prescribedBy ?? "")
         _isActive = State(initialValue: existing?.isActive ?? true)
+        _tracksRefills = State(initialValue: existing?.refillDueDate != nil)
+        _refillDueDate = State(initialValue: existing?.refillDueDate
+            ?? Calendar.current.date(byAdding: .day, value: 30, to: .now) ?? .now)
     }
 
     var body: some View {
@@ -157,6 +162,14 @@ struct MedicationEditorView: View {
             TextField("Schedule (e.g. twice daily)", text: $schedule)
             TextField("What it's for", text: $purpose)
             TextField("Prescribed by", text: $prescribedBy)
+            Section {
+                Toggle("Track refills", isOn: $tracksRefills)
+                if tracksRefills {
+                    DatePicker("Next refill due", selection: $refillDueDate, displayedComponents: .date)
+                }
+            } footer: {
+                Text("You'll see a nudge on Today when a refill is a week out.")
+            }
             if existing != nil {
                 Toggle("Currently taking", isOn: $isActive)
             }
@@ -170,6 +183,7 @@ struct MedicationEditorView: View {
         med.schedule = schedule
         med.purpose = purpose
         med.prescribedBy = prescribedBy
+        med.refillDueDate = tracksRefills ? refillDueDate : nil
         med.isActive = isActive
         if existing == nil {
             med.recipient = recipient

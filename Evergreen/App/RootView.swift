@@ -8,6 +8,7 @@ struct RootView: View {
 
     @Environment(AppLock.self) private var appLock
     @Environment(\.scenePhase) private var scenePhase
+    @Query private var recipients: [CareRecipient]
 
     var body: some View {
         ZStack {
@@ -42,6 +43,7 @@ struct RootView: View {
             switch phase {
             case .background:
                 appLock.lockIfEnabled()
+                WidgetBridge.publish(recipients.first)
             case .active:
                 if appLock.isLocked {
                     Task { await appLock.unlock() }
@@ -53,20 +55,32 @@ struct RootView: View {
     }
 }
 
+enum AppTab: Hashable {
+    case today, emergency, vault, circle
+}
+
 struct MainTabView: View {
+    @State private var selection: AppTab = .today
+
     var body: some View {
-        TabView {
-            Tab("Today", systemImage: "sun.horizon.fill") {
+        TabView(selection: $selection) {
+            Tab("Today", systemImage: "sun.horizon.fill", value: .today) {
                 TodayView()
             }
-            Tab("Emergency", systemImage: "cross.case.fill") {
+            Tab("Emergency", systemImage: "cross.case.fill", value: .emergency) {
                 EmergencyProfileView()
             }
-            Tab("Vault", systemImage: "archivebox.fill") {
+            Tab("Vault", systemImage: "archivebox.fill", value: .vault) {
                 VaultView()
             }
-            Tab("Circle", systemImage: "person.3.fill") {
+            Tab("Circle", systemImage: "person.3.fill", value: .circle) {
                 CircleView()
+            }
+        }
+        .onOpenURL { url in
+            // evergreen://emergency — the widget's one job: get here in one tap.
+            if url.host() == "emergency" {
+                selection = .emergency
             }
         }
     }

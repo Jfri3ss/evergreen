@@ -16,10 +16,19 @@
 
 ## v1.1 — The scribe (commodity feature, included in the plan)
 
-- Record doctor visits (with consent), on-device or server transcription, plain-language
-  summary + action items auto-posted to the circle timeline
-- Pill-bottle photo → structured medication entry (Vision + LLM parse)
-- Vault Q&A upgraded from keyword search to LLM over OCR corpus
+- [x] Record doctor visits with a first-class consent step; on-device speech
+  recognition required when the device supports it
+- [x] Heuristic visit summary (med changes / to-dos / key points, unit-tested)
+  posted to the timeline; full transcript saved to the vault (searchable, askable)
+- [x] Refill tracking on medications + "needs attention" insights on Today
+  (CareInsightEngine, unit-tested)
+- [x] Lock Screen + Home Screen widget: emergency profile one tap away
+  (app-group snapshot bridge, deep link)
+- [ ] Summary quality upgrade: on-device LLM (Foundation Models) behind the same
+  parser signature, heuristics as offline fallback
+- [ ] Pill-bottle photo → structured medication entry (Vision + LLM parse;
+  heuristic label parser already shipped)
+- [ ] Vault Q&A upgraded from keyword search to LLM over OCR corpus
 
 ## v1.5 — True shared circle
 

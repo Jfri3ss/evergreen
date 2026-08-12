@@ -5,6 +5,7 @@ enum TimelineKind: String, Codable, CaseIterable, Identifiable {
     case update = "Update"
     case appointment = "Appointment"
     case medicationChange = "Medication Change"
+    case visitSummary = "Visit Summary"
 
     var id: String { rawValue }
 
@@ -13,7 +14,13 @@ enum TimelineKind: String, Codable, CaseIterable, Identifiable {
         case .update: "text.bubble"
         case .appointment: "calendar"
         case .medicationChange: "pills"
+        case .visitSummary: "waveform"
         }
+    }
+
+    /// Kinds a user can compose by hand (visit summaries come from the scribe).
+    static var composable: [TimelineKind] {
+        [.update, .appointment, .medicationChange]
     }
 }
 

@@ -5,22 +5,15 @@ options:
     iOS: "18.0"
   createIntermediateGroups: true
 
+packages:
+  EvergreenCore:
+    path: EvergreenCore
+
 settings:
   base:
     SWIFT_VERSION: "5.10"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
-    GENERATE_INFOPLIST_FILE: true
-    INFOPLIST_KEY_CFBundleDisplayName: Evergreen
-    INFOPLIST_KEY_UILaunchScreen_Generation: true
-    INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
-    INFOPLIST_KEY_NSCameraUsageDescription: Evergreen uses the camera to scan documents, insurance cards, and pill bottles into your family vault.
-    INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Evergreen lets you add existing photos of documents to your family vault.
-    INFOPLIST_KEY_NSFaceIDUsageDescription: Evergreen can require Face ID to unlock your family's care information.
-
-packages:
-  EvergreenCore:
-    path: EvergreenCore
 
 targets:
   Evergreen:
@@ -30,10 +23,25 @@ targets:
       - Evergreen
     dependencies:
       - package: EvergreenCore
+      - target: EvergreenWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.evergreen.app
         ENABLE_PREVIEWS: true
+    info:
+      path: Evergreen/Info.plist
+      properties:
+        CFBundleDisplayName: Evergreen
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: Evergreen uses the camera to scan documents, insurance cards, and pill bottles into your family vault.
+        NSPhotoLibraryUsageDescription: Evergreen lets you add existing photos of documents to your family vault.
+        NSFaceIDUsageDescription: Evergreen can require Face ID to unlock your family's care information.
+        NSMicrophoneUsageDescription: Evergreen records doctor visits only when you start a recording, after everyone consents.
+        NSSpeechRecognitionUsageDescription: Evergreen transcribes recorded visits into notes, on-device whenever possible.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.evergreen.app
+            CFBundleURLSchemes: [evergreen]
     entitlements:
       path: Evergreen/Evergreen.entitlements
       properties:
@@ -44,6 +52,30 @@ targets:
         # Encrypt app files at rest; readable only after first unlock so
         # background CloudKit sync keeps working.
         com.apple.developer.default-data-protection: NSFileProtectionCompleteUntilFirstUserAuthentication
+        com.apple.security.application-groups:
+          - group.com.example.evergreen
+
+  EvergreenWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - EvergreenWidgets
+    dependencies:
+      - package: EvergreenCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.evergreen.app.widgets
+    info:
+      path: EvergreenWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Evergreen
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: EvergreenWidgets/EvergreenWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.evergreen
 
   EvergreenTests:
     type: bundle.unit-test

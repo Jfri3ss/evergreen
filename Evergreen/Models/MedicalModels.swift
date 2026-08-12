@@ -9,6 +9,7 @@ final class Medication {
     var purpose: String = ""      // "Blood pressure"
     var prescribedBy: String = ""
     var pharmacy: String = ""
+    var refillDueDate: Date?
     var isActive: Bool = true
     var notes: String = ""
     var createdAt: Date = Date.now

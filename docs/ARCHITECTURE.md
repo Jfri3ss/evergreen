@@ -61,16 +61,26 @@ Evergreen/
   Models/         SwiftData @Model classes (+ mapping into EvergreenCore types)
   Features/
     Onboarding/   first-run: create parent profile fast
-    Today/        home: what needs attention now
+    Today/        home: care insights, scribe entry, what needs attention
     Emergency/    the profile, add/edit editors, PDF + text export
     Vault/        scanner, OCR, document browser, Q&A, smart import
     Circle/       timeline, tasks, members
+    Scribe/       consent → record → review; posts summary, vaults transcript
     Paywall/
     Settings/
-  Services/       StoreKit 2 subscriptions
+  Services/       StoreKit 2, app lock, visit recorder, widget bridge
+EvergreenWidgets/ widget extension: emergency profile on the Lock Screen
 EvergreenTests/   SwiftData-layer tests (require Xcode)
 project.yml       XcodeGen manifest (generates Evergreen.xcodeproj)
 ```
+
+**Widget data path:** the app serializes an `EmergencySnapshot` (Codable, in core)
+into the shared app group on backgrounding; the widget renders it and deep-links to
+the Emergency tab via `evergreen://emergency`. The widget never touches SwiftData.
+
+**Scribe privacy:** on-device speech recognition is *required* when supported
+(`requiresOnDeviceRecognition`), audio is never written to disk, and consent is a
+blocking step in the flow, not a checkbox.
 
 **Core/app split rule:** anything that doesn't need SwiftUI, SwiftData, or UIKit
 lives in `EvergreenCore` so it can be tested off-Mac and reused by future targets

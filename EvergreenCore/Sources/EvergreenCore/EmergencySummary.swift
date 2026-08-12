@@ -1,9 +1,9 @@
 import Foundation
 
 /// A plain snapshot of the emergency profile, decoupled from persistence.
-/// The app maps its models into this; the formatter renders shareable text
-/// (group chats, notes to a sibling, paste into a patient portal).
-public struct EmergencySnapshot {
+/// The app maps its models into this; the formatter renders shareable text,
+/// and the widget reads a Codable copy from the shared app group.
+public struct EmergencySnapshot: Codable, Equatable {
     public var name: String
     public var identityLine: String       // "DOB: Mar 3, 1948 · Age 78 · Blood type O+"
     public var allergies: [String]        // "Penicillin (Severe) — Anaphylaxis"
