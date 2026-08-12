@@ -1,223 +1,370 @@
 import SwiftUI
 import SwiftData
 
-/// Which add-item sheet is open on the emergency profile.
-enum EmergencyEditor: String, Identifiable {
-    case medication, allergy, condition, insurance, contact
-    var id: String { rawValue }
+/// Which editor sheet is open on the emergency profile. Each case carries the
+/// recipient and, when editing, the existing item (nil means "add new").
+enum EmergencyEditor: Identifiable {
+    case recipient(CareRecipient)
+    case medication(CareRecipient, Medication?)
+    case allergy(CareRecipient, Allergy?)
+    case condition(CareRecipient, Condition?)
+    case insurance(CareRecipient, InsurancePolicy?)
+    case contact(CareRecipient, CareContact?)
+
+    var id: String {
+        switch self {
+        case .recipient: "recipient"
+        case .medication(_, let item): "medication-\(item.map { "\($0.persistentModelID)" } ?? "new")"
+        case .allergy(_, let item): "allergy-\(item.map { "\($0.persistentModelID)" } ?? "new")"
+        case .condition(_, let item): "condition-\(item.map { "\($0.persistentModelID)" } ?? "new")"
+        case .insurance(_, let item): "insurance-\(item.map { "\($0.persistentModelID)" } ?? "new")"
+        case .contact(_, let item): "contact-\(item.map { "\($0.persistentModelID)" } ?? "new")"
+        }
+    }
 
     @MainActor @ViewBuilder
-    func view(for recipient: CareRecipient) -> some View {
+    var view: some View {
         switch self {
-        case .medication: MedicationEditorView(recipient: recipient)
-        case .allergy: AllergyEditorView(recipient: recipient)
-        case .condition: ConditionEditorView(recipient: recipient)
-        case .insurance: InsuranceEditorView(recipient: recipient)
-        case .contact: ContactEditorView(recipient: recipient)
+        case .recipient(let recipient):
+            RecipientEditorView(recipient: recipient)
+        case .medication(let recipient, let item):
+            MedicationEditorView(recipient: recipient, existing: item)
+        case .allergy(let recipient, let item):
+            AllergyEditorView(recipient: recipient, existing: item)
+        case .condition(let recipient, let item):
+            ConditionEditorView(recipient: recipient, existing: item)
+        case .insurance(let recipient, let item):
+            InsuranceEditorView(recipient: recipient, existing: item)
+        case .contact(let recipient, let item):
+            ContactEditorView(recipient: recipient, existing: item)
         }
+    }
+}
+
+/// Shared chrome for add/edit forms: title, cancel, save.
+private struct EditorScaffold<Content: View>: View {
+    let title: String
+    let isNew: Bool
+    let canSave: Bool
+    let onSave: () -> Void
+    @ViewBuilder var content: Content
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form { content }
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(isNew ? "Add" : "Save") {
+                            onSave()
+                            dismiss()
+                        }
+                        .disabled(!canSave)
+                    }
+                }
+        }
+    }
+}
+
+struct RecipientEditorView: View {
+    let recipient: CareRecipient
+
+    @State private var name: String
+    @State private var relationshipLabel: String
+    @State private var hasBirthDate: Bool
+    @State private var birthDate: Date
+    @State private var bloodType: String
+    @State private var livingSituation: String
+    @State private var notes: String
+
+    init(recipient: CareRecipient) {
+        self.recipient = recipient
+        _name = State(initialValue: recipient.name)
+        _relationshipLabel = State(initialValue: recipient.relationshipLabel)
+        _hasBirthDate = State(initialValue: recipient.birthDate != nil)
+        _birthDate = State(initialValue: recipient.birthDate
+            ?? Calendar.current.date(byAdding: .year, value: -75, to: .now) ?? .now)
+        _bloodType = State(initialValue: recipient.bloodType)
+        _livingSituation = State(initialValue: recipient.livingSituation)
+        _notes = State(initialValue: recipient.notes)
+    }
+
+    var body: some View {
+        EditorScaffold(title: "Edit Profile", isNew: false, canSave: !name.isEmpty, onSave: save) {
+            TextField("Name", text: $name)
+            TextField("What you call them (e.g. Mom)", text: $relationshipLabel)
+            Toggle("Date of birth", isOn: $hasBirthDate)
+            if hasBirthDate {
+                DatePicker("Born", selection: $birthDate, displayedComponents: .date)
+            }
+            TextField("Blood type (e.g. O+)", text: $bloodType)
+            TextField("Living situation", text: $livingSituation)
+            Section("Notes for responders") {
+                TextField("e.g. hard of hearing in left ear", text: $notes, axis: .vertical)
+                    .lineLimit(2...5)
+            }
+        }
+    }
+
+    private func save() {
+        recipient.name = name
+        recipient.relationshipLabel = relationshipLabel
+        recipient.birthDate = hasBirthDate ? birthDate : nil
+        recipient.bloodType = bloodType
+        recipient.livingSituation = livingSituation
+        recipient.notes = notes
     }
 }
 
 struct MedicationEditorView: View {
     let recipient: CareRecipient
-    @Environment(\.dismiss) private var dismiss
+    let existing: Medication?
     @Environment(\.modelContext) private var context
 
-    @State private var name = ""
-    @State private var dosage = ""
-    @State private var schedule = ""
-    @State private var purpose = ""
-    @State private var prescribedBy = ""
+    @State private var name: String
+    @State private var dosage: String
+    @State private var schedule: String
+    @State private var purpose: String
+    @State private var prescribedBy: String
+    @State private var isActive: Bool
+
+    init(recipient: CareRecipient, existing: Medication? = nil) {
+        self.recipient = recipient
+        self.existing = existing
+        _name = State(initialValue: existing?.name ?? "")
+        _dosage = State(initialValue: existing?.dosage ?? "")
+        _schedule = State(initialValue: existing?.schedule ?? "")
+        _purpose = State(initialValue: existing?.purpose ?? "")
+        _prescribedBy = State(initialValue: existing?.prescribedBy ?? "")
+        _isActive = State(initialValue: existing?.isActive ?? true)
+    }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                TextField("Medication name", text: $name)
-                TextField("Dosage (e.g. 50 mg)", text: $dosage)
-                TextField("Schedule (e.g. twice daily)", text: $schedule)
-                TextField("What it's for", text: $purpose)
-                TextField("Prescribed by", text: $prescribedBy)
+        EditorScaffold(
+            title: existing == nil ? "Add Medication" : "Edit Medication",
+            isNew: existing == nil,
+            canSave: !name.isEmpty,
+            onSave: save
+        ) {
+            TextField("Medication name", text: $name)
+            TextField("Dosage (e.g. 50 mg)", text: $dosage)
+            TextField("Schedule (e.g. twice daily)", text: $schedule)
+            TextField("What it's for", text: $purpose)
+            TextField("Prescribed by", text: $prescribedBy)
+            if existing != nil {
+                Toggle("Currently taking", isOn: $isActive)
             }
-            .navigationTitle("Add Medication")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
-                        let med = Medication(name: name, dosage: dosage, schedule: schedule)
-                        med.purpose = purpose
-                        med.prescribedBy = prescribedBy
-                        med.recipient = recipient
-                        context.insert(med)
-                        dismiss()
-                    }
-                    .disabled(name.isEmpty)
-                }
-            }
+        }
+    }
+
+    private func save() {
+        let med = existing ?? Medication()
+        med.name = name
+        med.dosage = dosage
+        med.schedule = schedule
+        med.purpose = purpose
+        med.prescribedBy = prescribedBy
+        med.isActive = isActive
+        if existing == nil {
+            med.recipient = recipient
+            context.insert(med)
         }
     }
 }
 
 struct AllergyEditorView: View {
     let recipient: CareRecipient
-    @Environment(\.dismiss) private var dismiss
+    let existing: Allergy?
     @Environment(\.modelContext) private var context
 
-    @State private var name = ""
-    @State private var severity: AllergySeverity = .moderate
-    @State private var reaction = ""
+    @State private var name: String
+    @State private var severity: AllergySeverity
+    @State private var reaction: String
+
+    init(recipient: CareRecipient, existing: Allergy? = nil) {
+        self.recipient = recipient
+        self.existing = existing
+        _name = State(initialValue: existing?.name ?? "")
+        _severity = State(initialValue: existing?.severity ?? .moderate)
+        _reaction = State(initialValue: existing?.reaction ?? "")
+    }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                TextField("Allergy (e.g. Penicillin)", text: $name)
-                Picker("Severity", selection: $severity) {
-                    ForEach(AllergySeverity.allCases) { Text($0.rawValue).tag($0) }
-                }
-                TextField("Reaction (e.g. anaphylaxis)", text: $reaction)
+        EditorScaffold(
+            title: existing == nil ? "Add Allergy" : "Edit Allergy",
+            isNew: existing == nil,
+            canSave: !name.isEmpty,
+            onSave: save
+        ) {
+            TextField("Allergy (e.g. Penicillin)", text: $name)
+            Picker("Severity", selection: $severity) {
+                ForEach(AllergySeverity.allCases) { Text($0.rawValue).tag($0) }
             }
-            .navigationTitle("Add Allergy")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
-                        let allergy = Allergy(name: name, severity: severity, reaction: reaction)
-                        allergy.recipient = recipient
-                        context.insert(allergy)
-                        dismiss()
-                    }
-                    .disabled(name.isEmpty)
-                }
-            }
+            TextField("Reaction (e.g. anaphylaxis)", text: $reaction)
+        }
+    }
+
+    private func save() {
+        let allergy = existing ?? Allergy()
+        allergy.name = name
+        allergy.severity = severity
+        allergy.reaction = reaction
+        if existing == nil {
+            allergy.recipient = recipient
+            context.insert(allergy)
         }
     }
 }
 
 struct ConditionEditorView: View {
     let recipient: CareRecipient
-    @Environment(\.dismiss) private var dismiss
+    let existing: Condition?
     @Environment(\.modelContext) private var context
 
-    @State private var name = ""
-    @State private var yearText = ""
+    @State private var name: String
+    @State private var yearText: String
+    @State private var notes: String
+
+    init(recipient: CareRecipient, existing: Condition? = nil) {
+        self.recipient = recipient
+        self.existing = existing
+        _name = State(initialValue: existing?.name ?? "")
+        _yearText = State(initialValue: existing?.diagnosedYear.map(String.init) ?? "")
+        _notes = State(initialValue: existing?.notes ?? "")
+    }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                TextField("Condition (e.g. Type 2 diabetes)", text: $name)
-                TextField("Year diagnosed (optional)", text: $yearText)
-                    .keyboardType(.numberPad)
-            }
-            .navigationTitle("Add Condition")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
-                        let condition = Condition(name: name)
-                        condition.diagnosedYear = Int(yearText)
-                        condition.recipient = recipient
-                        context.insert(condition)
-                        dismiss()
-                    }
-                    .disabled(name.isEmpty)
-                }
-            }
+        EditorScaffold(
+            title: existing == nil ? "Add Condition" : "Edit Condition",
+            isNew: existing == nil,
+            canSave: !name.isEmpty,
+            onSave: save
+        ) {
+            TextField("Condition (e.g. Type 2 diabetes)", text: $name)
+            TextField("Year diagnosed (optional)", text: $yearText)
+                .keyboardType(.numberPad)
+            TextField("Notes (optional)", text: $notes)
+        }
+    }
+
+    private func save() {
+        let condition = existing ?? Condition()
+        condition.name = name
+        condition.diagnosedYear = Int(yearText)
+        condition.notes = notes
+        if existing == nil {
+            condition.recipient = recipient
+            context.insert(condition)
         }
     }
 }
 
 struct InsuranceEditorView: View {
     let recipient: CareRecipient
-    @Environment(\.dismiss) private var dismiss
+    let existing: InsurancePolicy?
     @Environment(\.modelContext) private var context
 
-    @State private var carrier = ""
-    @State private var planName = ""
-    @State private var memberID = ""
-    @State private var groupNumber = ""
-    @State private var phone = ""
+    @State private var carrier: String
+    @State private var planName: String
+    @State private var memberID: String
+    @State private var groupNumber: String
+    @State private var phone: String
+
+    init(recipient: CareRecipient, existing: InsurancePolicy? = nil) {
+        self.recipient = recipient
+        self.existing = existing
+        _carrier = State(initialValue: existing?.carrier ?? "")
+        _planName = State(initialValue: existing?.planName ?? "")
+        _memberID = State(initialValue: existing?.memberID ?? "")
+        _groupNumber = State(initialValue: existing?.groupNumber ?? "")
+        _phone = State(initialValue: existing?.phone ?? "")
+    }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                TextField("Carrier (e.g. Medicare)", text: $carrier)
-                TextField("Plan (e.g. Part B)", text: $planName)
-                TextField("Member ID", text: $memberID)
-                TextField("Group number", text: $groupNumber)
-                TextField("Phone on card", text: $phone)
-                    .keyboardType(.phonePad)
-            }
-            .navigationTitle("Add Insurance")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
-                        let policy = InsurancePolicy(carrier: carrier, planName: planName, memberID: memberID)
-                        policy.groupNumber = groupNumber
-                        policy.phone = phone
-                        policy.recipient = recipient
-                        context.insert(policy)
-                        dismiss()
-                    }
-                    .disabled(carrier.isEmpty)
-                }
-            }
+        EditorScaffold(
+            title: existing == nil ? "Add Insurance" : "Edit Insurance",
+            isNew: existing == nil,
+            canSave: !carrier.isEmpty,
+            onSave: save
+        ) {
+            TextField("Carrier (e.g. Medicare)", text: $carrier)
+            TextField("Plan (e.g. Part B)", text: $planName)
+            TextField("Member ID", text: $memberID)
+            TextField("Group number", text: $groupNumber)
+            TextField("Phone on card", text: $phone)
+                .keyboardType(.phonePad)
+        }
+    }
+
+    private func save() {
+        let policy = existing ?? InsurancePolicy()
+        policy.carrier = carrier
+        policy.planName = planName
+        policy.memberID = memberID
+        policy.groupNumber = groupNumber
+        policy.phone = phone
+        if existing == nil {
+            policy.recipient = recipient
+            context.insert(policy)
         }
     }
 }
 
 struct ContactEditorView: View {
     let recipient: CareRecipient
-    @Environment(\.dismiss) private var dismiss
+    let existing: CareContact?
     @Environment(\.modelContext) private var context
 
-    @State private var name = ""
-    @State private var role: ContactRole = .primaryDoctor
-    @State private var specialty = ""
-    @State private var phone = ""
-    @State private var organization = ""
+    @State private var name: String
+    @State private var role: ContactRole
+    @State private var specialty: String
+    @State private var phone: String
+    @State private var organization: String
+
+    init(recipient: CareRecipient, existing: CareContact? = nil) {
+        self.recipient = recipient
+        self.existing = existing
+        _name = State(initialValue: existing?.name ?? "")
+        _role = State(initialValue: existing?.role ?? .primaryDoctor)
+        _specialty = State(initialValue: existing?.specialty ?? "")
+        _phone = State(initialValue: existing?.phone ?? "")
+        _organization = State(initialValue: existing?.organization ?? "")
+    }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                TextField("Name", text: $name)
-                Picker("Role", selection: $role) {
-                    ForEach(ContactRole.allCases) { Text($0.rawValue).tag($0) }
-                }
-                TextField("Specialty (optional)", text: $specialty)
-                TextField("Phone", text: $phone)
-                    .keyboardType(.phonePad)
-                TextField("Organization (optional)", text: $organization)
+        EditorScaffold(
+            title: existing == nil ? "Add Contact" : "Edit Contact",
+            isNew: existing == nil,
+            canSave: !name.isEmpty,
+            onSave: save
+        ) {
+            TextField("Name", text: $name)
+            Picker("Role", selection: $role) {
+                ForEach(ContactRole.allCases) { Text($0.rawValue).tag($0) }
             }
-            .navigationTitle("Add Contact")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
-                        let contact = CareContact(name: name, role: role, phone: phone)
-                        contact.specialty = specialty
-                        contact.organization = organization
-                        contact.recipient = recipient
-                        context.insert(contact)
-                        dismiss()
-                    }
-                    .disabled(name.isEmpty)
-                }
-            }
+            TextField("Specialty (optional)", text: $specialty)
+            TextField("Phone", text: $phone)
+                .keyboardType(.phonePad)
+            TextField("Organization (optional)", text: $organization)
+        }
+    }
+
+    private func save() {
+        let contact = existing ?? CareContact()
+        contact.name = name
+        contact.role = role
+        contact.specialty = specialty
+        contact.phone = phone
+        contact.organization = organization
+        if existing == nil {
+            contact.recipient = recipient
+            context.insert(contact)
         }
     }
 }

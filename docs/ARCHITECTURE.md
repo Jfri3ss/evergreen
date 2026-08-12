@@ -51,21 +51,30 @@ be stale.
 ## Project layout
 
 ```
+EvergreenCore/    local SwiftPM package: pure-Foundation domain logic
+  Sources/        vault Q&A engine, medication-label parser,
+                  insurance-card parser, emergency summary formatter
+  Tests/          runs on any platform (verified on Linux) — `swift test`
 Evergreen/
-  App/            entry point, root tab shell
+  App/            entry point, root tab shell, paywall gate
   DesignSystem/   theme tokens + shared components
-  Models/         SwiftData @Model classes
+  Models/         SwiftData @Model classes (+ mapping into EvergreenCore types)
   Features/
     Onboarding/   first-run: create parent profile fast
     Today/        home: what needs attention now
-    Emergency/    the profile + PDF export
-    Vault/        scanner, OCR, document browser, Q&A
+    Emergency/    the profile, add/edit editors, PDF + text export
+    Vault/        scanner, OCR, document browser, Q&A, smart import
     Circle/       timeline, tasks, members
+    Paywall/
     Settings/
-  Services/       subscriptions, vault intelligence
-EvergreenTests/
+  Services/       StoreKit 2 subscriptions
+EvergreenTests/   SwiftData-layer tests (require Xcode)
 project.yml       XcodeGen manifest (generates Evergreen.xcodeproj)
 ```
+
+**Core/app split rule:** anything that doesn't need SwiftUI, SwiftData, or UIKit
+lives in `EvergreenCore` so it can be tested off-Mac and reused by future targets
+(widgets, watch, server). The app maps its models into core types at the boundary.
 
 ## Privacy posture
 

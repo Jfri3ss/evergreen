@@ -17,12 +17,18 @@ settings:
     INFOPLIST_KEY_NSCameraUsageDescription: Evergreen uses the camera to scan documents, insurance cards, and pill bottles into your family vault.
     INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Evergreen lets you add existing photos of documents to your family vault.
 
+packages:
+  EvergreenCore:
+    path: EvergreenCore
+
 targets:
   Evergreen:
     type: application
     platform: iOS
     sources:
       - Evergreen
+    dependencies:
+      - package: EvergreenCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.evergreen.app

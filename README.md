@@ -4,7 +4,9 @@ The app that runs your parents' care. A radically simple iPhone app for adult ch
 coordinating an aging parent's life — emergency-ready in 15 minutes.
 
 **Status: v1 scaffold.** Architecture, data models, and all core screens are in place;
-this has not yet been compiled on a Mac (scaffolded in a Linux environment — see notes).
+the app target has not yet been compiled on a Mac (scaffolded in a Linux environment —
+see notes). The `EvergreenCore` package (parsers, vault Q&A, summary formatting) **is**
+fully unit-tested and green: `cd EvergreenCore && swift test` runs on macOS or Linux.
 
 - Product plan: [docs/PRODUCT.md](docs/PRODUCT.md)
 - Architecture and decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)

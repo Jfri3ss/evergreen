@@ -3,10 +3,21 @@ import SwiftData
 
 struct RootView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @AppStorage("hasSeenPaywall") private var hasSeenPaywall = false
+    @State private var showingPaywall = false
 
     var body: some View {
         if hasCompletedOnboarding {
             MainTabView()
+                .onAppear {
+                    if !hasSeenPaywall {
+                        showingPaywall = true
+                        hasSeenPaywall = true
+                    }
+                }
+                .sheet(isPresented: $showingPaywall) {
+                    PaywallView()
+                }
         } else {
             OnboardingView()
         }

@@ -3,12 +3,15 @@
 ## v1.0 — "Ready before the emergency" (this scaffold)
 
 - [x] Project scaffold: SwiftUI + SwiftData, XcodeGen manifest
-- [ ] Onboarding: parent profile in under 15 minutes (meds, allergies, insurance, doctors)
-- [ ] Emergency profile with one-page PDF export / ShareLink
-- [ ] Vault: VisionKit scanning, on-device OCR, category browsing, keyword search
-- [ ] Circle: timeline of updates + assignable tasks (single-organizer; sharing read-only)
-- [ ] StoreKit 2 family-plan subscription + paywall
-- [ ] iCloud sync for the organizer's own devices
+- [x] Onboarding: parent profile in under 15 minutes (meds, allergies, insurance, doctors)
+- [x] Emergency profile with PDF + plain-text share, add/edit for every section
+- [x] Vault: VisionKit scanning, on-device OCR, category browsing, keyword search
+- [x] Smart import: pill-bottle label → medication, insurance card → policy (EvergreenCore parsers, unit-tested)
+- [x] Circle: timeline of updates + assignable tasks (single-organizer; sharing read-only)
+- [x] StoreKit 2 family-plan subscription + post-onboarding paywall (soft gate)
+- [ ] First Xcode build: compile, fix flags, run on device (scaffolded off-Mac)
+- [ ] iCloud sync for the organizer's own devices (flip `cloudKitDatabase` + portal setup)
+- [ ] App icon, App Store Connect products, TestFlight
 - [ ] Ship to 5 families in active caregiving; judge on the moment of truth, not DAU
 
 ## v1.1 — The scribe (commodity feature, included in the plan)

@@ -1,7 +1,8 @@
 import SwiftUI
+import EvergreenCore
 
 /// "What's mom's Medicare number?" — v1 answers via keyword retrieval over the OCR
-/// corpus; the interface is built so an on-device LLM can slot in behind it (v1.1).
+/// corpus (EvergreenCore); an on-device LLM slots in behind the same protocol (v1.1).
 struct AskVaultView: View {
     let documents: [VaultDocument]
 
@@ -55,7 +56,10 @@ struct AskVaultView: View {
     }
 
     private func ask() {
-        answer = intelligence.answer(question: question, in: documents)
+        let searchable = documents.map {
+            SearchableDocument(title: $0.title, text: $0.ocrText)
+        }
+        answer = intelligence.answer(question: question, in: searchable)
         searched = true
     }
 }

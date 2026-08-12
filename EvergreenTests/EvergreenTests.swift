@@ -2,6 +2,8 @@ import XCTest
 import SwiftData
 @testable import Evergreen
 
+// Pure-logic tests (parsers, vault intelligence, summary formatting) live in
+// EvergreenCore/Tests and run on any platform. These tests cover the SwiftData layer.
 @MainActor
 final class EvergreenTests: XCTestCase {
     private func makeContext() throws -> ModelContext {
@@ -47,25 +49,22 @@ final class EvergreenTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<Medication>()).count, 0)
     }
 
-    func testKeywordVaultIntelligenceFindsMemberID() {
-        let doc = VaultDocument(title: "Medicare card", category: .insurance)
-        doc.ocrText = "MEDICARE HEALTH INSURANCE\nName: June Alvarez\nMedicare Number: 1EG4-TE5-MK72\nPart B effective 2019"
+    func testEmergencySnapshotMapsRecipientData() throws {
+        let context = try makeContext()
+        let mom = CareRecipient(name: "June Alvarez", relationshipLabel: "Mom")
+        mom.bloodType = "O+"
+        context.insert(mom)
+        let allergy = Allergy(name: "Penicillin", severity: .severe, reaction: "Anaphylaxis")
+        allergy.recipient = mom
+        let med = Medication(name: "Metoprolol", dosage: "50 mg", schedule: "Twice daily")
+        med.recipient = mom
+        try context.save()
 
-        let intelligence = KeywordVaultIntelligence()
-        let answer = intelligence.answer(question: "What is mom's Medicare number?", in: [doc])
+        let snapshot = mom.emergencySnapshot()
 
-        XCTAssertNotNil(answer)
-        XCTAssertEqual(answer?.documentTitle, "Medicare card")
-        XCTAssertTrue(answer?.snippet.contains("1EG4-TE5-MK72") ?? false)
-    }
-
-    func testKeywordVaultIntelligenceReturnsNilForNoMatch() {
-        let doc = VaultDocument(title: "Discharge papers", category: .medical)
-        doc.ocrText = "Patient discharged in stable condition."
-
-        let intelligence = KeywordVaultIntelligence()
-        let answer = intelligence.answer(question: "What is the wifi password?", in: [doc])
-
-        XCTAssertNil(answer)
+        XCTAssertEqual(snapshot.name, "June Alvarez")
+        XCTAssertTrue(snapshot.identityLine.contains("O+"))
+        XCTAssertEqual(snapshot.allergies, ["Penicillin (Severe) — Anaphylaxis"])
+        XCTAssertEqual(snapshot.medications, ["Metoprolol 50 mg — Twice daily"])
     }
 }
