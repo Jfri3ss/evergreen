@@ -44,6 +44,9 @@ struct RootView: View {
             case .background:
                 appLock.lockIfEnabled()
                 WidgetBridge.publish(recipients.first)
+                // Re-plan reminders against whatever changed this session.
+                let recipient = recipients.first
+                Task { await NotificationScheduler.refreshIfEnabled(for: recipient) }
             case .active:
                 if appLock.isLocked {
                     Task { await appLock.unlock() }

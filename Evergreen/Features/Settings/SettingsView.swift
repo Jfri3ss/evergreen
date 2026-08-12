@@ -1,9 +1,17 @@
 import SwiftUI
+import SwiftData
+import EvergreenCore
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(SubscriptionManager.self) private var subscriptions
     @AppStorage(AppLock.enabledKey) private var appLockEnabled = false
+    @AppStorage(NotificationScheduler.enabledKey) private var remindersEnabled = false
+    @AppStorage("reminders.slot.morning") private var morningMinutes = 8 * 60
+    @AppStorage("reminders.slot.midday") private var middayMinutes = 12 * 60 + 30
+    @AppStorage("reminders.slot.evening") private var eveningMinutes = 18 * 60
+    @AppStorage("reminders.slot.bedtime") private var bedtimeMinutes = 21 * 60 + 30
+    @Query private var recipients: [CareRecipient]
 
     var body: some View {
         NavigationStack {
@@ -17,6 +25,37 @@ struct SettingsView: View {
                 } footer: {
                     Text("Locks Evergreen when you leave the app. Uses Face ID, Touch ID, or your passcode.")
                 }
+
+                Section {
+                    Toggle(isOn: $remindersEnabled) {
+                        Label("Med & refill reminders", systemImage: "bell.badge")
+                    }
+                    if remindersEnabled {
+                        SlotTimeRow(slot: .morning, minutes: $morningMinutes)
+                        SlotTimeRow(slot: .midday, minutes: $middayMinutes)
+                        SlotTimeRow(slot: .evening, minutes: $eveningMinutes)
+                        SlotTimeRow(slot: .bedtime, minutes: $bedtimeMinutes)
+                    }
+                } header: {
+                    Text("Reminders")
+                } footer: {
+                    Text("Dose reminders at these times, refill alerts a week out and on the due day, and a heads-up the evening before appointments. All local to this device.")
+                }
+                .onChange(of: remindersEnabled) { _, enabled in
+                    if enabled {
+                        Task {
+                            if await NotificationScheduler.enable(for: recipients.first) == false {
+                                remindersEnabled = false  // permission declined
+                            }
+                        }
+                    } else {
+                        NotificationScheduler.disable()
+                    }
+                }
+                .onChange(of: morningMinutes) { rescheduleReminders() }
+                .onChange(of: middayMinutes) { rescheduleReminders() }
+                .onChange(of: eveningMinutes) { rescheduleReminders() }
+                .onChange(of: bedtimeMinutes) { rescheduleReminders() }
 
                 Section("Evergreen Family Plan") {
                     if subscriptions.isSubscribed {
@@ -62,6 +101,31 @@ struct SettingsView: View {
             .task {
                 await subscriptions.loadProducts()
             }
+        }
+    }
+
+    private func rescheduleReminders() {
+        Task { await NotificationScheduler.refreshIfEnabled(for: recipients.first) }
+    }
+}
+
+/// One dose slot's reminder time, stored as minutes after midnight.
+private struct SlotTimeRow: View {
+    let slot: DoseSlot
+    @Binding var minutes: Int
+
+    var body: some View {
+        DatePicker(selection: timeBinding, displayedComponents: .hourAndMinute) {
+            Label(slot.displayName, systemImage: slot.systemImage)
+        }
+    }
+
+    private var timeBinding: Binding<Date> {
+        Binding {
+            Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
+        } set: { date in
+            let components = Calendar.current.dateComponents([.hour, .minute], from: date)
+            minutes = (components.hour ?? 8) * 60 + (components.minute ?? 0)
         }
     }
 }

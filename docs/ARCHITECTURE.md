@@ -54,7 +54,7 @@ be stale.
 EvergreenCore/    local SwiftPM package: pure-Foundation domain logic
   Sources/        vault Q&A engine, medication-label parser, insurance-card
                   parser, emergency summary formatter, schedule parser +
-                  dose checklist, care-insight engine
+                  dose checklist, care-insight engine, notification planner
   Tests/          runs on any platform (verified on Linux) — `swift test`
 Evergreen/
   App/            entry point, root tab shell, paywall gate
@@ -69,7 +69,8 @@ Evergreen/
     Scribe/       consent → record → review; posts summary, vaults transcript
     Paywall/
     Settings/
-  Services/       StoreKit 2, app lock, visit recorder, widget bridge
+  Services/       StoreKit 2, app lock, visit recorder, widget bridge,
+                  notification scheduler (local only)
 EvergreenWidgets/ widget extension: emergency profile on the Lock Screen
 EvergreenTests/   SwiftData-layer tests (require Xcode)
 project.yml       XcodeGen manifest (generates Evergreen.xcodeproj)

@@ -9,6 +9,8 @@ struct MedsTodaySection: View {
     let recipient: CareRecipient
 
     @Environment(\.modelContext) private var context
+    @AppStorage(NotificationScheduler.enabledKey) private var remindersEnabled = false
+    @AppStorage(NotificationScheduler.promptDismissedKey) private var reminderPromptDismissed = false
 
     private var activeMeds: [Medication] {
         (recipient.medications ?? []).filter(\.isActive)
@@ -60,6 +62,36 @@ struct MedsTodaySection: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)
+                }
+
+                // Offer reminders in context — once, after the checklist exists.
+                if !remindersEnabled && !reminderPromptDismissed && !checklist.groups.isEmpty {
+                    reminderPrompt
+                }
+            }
+        }
+    }
+
+    private var reminderPrompt: some View {
+        Card(tint: Theme.accentSoft) {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Reminders at med times?", systemImage: "bell.badge")
+                    .font(.evergreenHeadline)
+                Text("A quiet nudge at each dose time, plus refill alerts. All on this device.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Button("Enable") {
+                        Task {
+                            _ = await NotificationScheduler.enable(for: recipient)
+                            reminderPromptDismissed = true
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    Button("Not now") {
+                        reminderPromptDismissed = true
+                    }
+                    .buttonStyle(.bordered)
                 }
             }
         }

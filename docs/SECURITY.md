@@ -41,6 +41,9 @@ Neither exists in v1; revisit at those decision gates.
 - Exported emergency PDFs are cleaned from the temp directory after sharing
   and swept at launch.
 - No PHI in logs; no crash reporters.
+- Reminders are **local notifications only** (no push server). Note: dose reminders
+  name medications on the Lock Screen; whether previews show when locked follows the
+  user's iOS "Show Previews" setting. Reminders are opt-in and one toggle to disable.
 
 ### Deferred (with trigger points)
 - Field-level encryption (CryptoKit) for the most sensitive strings — when we add

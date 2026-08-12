@@ -27,6 +27,9 @@
 - [x] Medication schedules: free-text schedule parsed into dose slots
   (MedicationScheduleParser, unit-tested), Today's meds checklist with
   one-tap dose logging, and a "no doses marked" insight
+- [x] Local notifications: dose reminders per slot (user-adjustable times),
+  refill alerts (week-out + due day), appointment prep the evening before
+  (NotificationPlanner, unit-tested; opt-in, requested in context)
 - [ ] Summary quality upgrade: on-device LLM (Foundation Models) behind the same
   parser signature, heuristics as offline fallback
 - [ ] Pill-bottle photo → structured medication entry (Vision + LLM parse;
