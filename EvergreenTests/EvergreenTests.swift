@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import EvergreenCore
 @testable import Evergreen
 
 // Pure-logic tests (parsers, vault intelligence, summary formatting) live in

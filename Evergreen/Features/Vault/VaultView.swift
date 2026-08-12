@@ -58,10 +58,13 @@ struct VaultView: View {
                     }
                 }
             }
-            .fullScreenCover(isPresented: $showingScanner) {
+            .fullScreenCover(isPresented: $showingScanner, onDismiss: {
+                // Present the save sheet only after the camera is fully gone,
+                // otherwise iOS drops the presentation.
+                showingNewDocument = !scannedImages.isEmpty
+            }) {
                 DocumentScannerView { images in
                     scannedImages = images
-                    showingNewDocument = !images.isEmpty
                 }
                 .ignoresSafeArea()
             }

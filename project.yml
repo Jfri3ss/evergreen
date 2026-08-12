@@ -84,3 +84,4 @@ targets:
       - EvergreenTests
     dependencies:
       - target: Evergreen
+      - package: EvergreenCore
