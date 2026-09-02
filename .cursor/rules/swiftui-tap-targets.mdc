@@ -1,0 +1,47 @@
+---
+description: SwiftUI tap targets — expand hit area past glyphs
+globs: "**/*.swift"
+alwaysApply: true
+---
+
+# SwiftUI tap targets
+
+This hit-testing miss has shipped in every SwiftUI app in this portfolio. Do not repeat it on new screens or in a new app.
+
+## The bug
+
+`.buttonStyle(.plain)` and `onTapGesture` hit **only the visible glyphs** (text, icon). Padding, `Spacer()`, and empty card area are dead.
+
+```swift
+// Wrong — tapping row padding does nothing
+Button { … } label: {
+    HStack {
+        Text(title)
+        Spacer()
+    }
+    .padding(16)
+}
+.buttonStyle(.plain)
+```
+
+## The fix
+
+Put `.contentShape(Rectangle())` on the **control**, immediately before `.buttonStyle(.plain)` or `.onTapGesture`. Keep the hit area at least **44pt**.
+
+```swift
+Button { … } label: {
+    HStack {
+        Text(title)
+        Spacer()
+    }
+    .padding(16)
+    .frame(maxWidth: .infinity, alignment: .leading)
+}
+.contentShape(Rectangle())
+.buttonStyle(.plain)
+```
+
+Prefer `Button` / `NavigationLink` in a `List` over an overlay `onTapGesture`. If a gesture must sit on a stack or `Text`, still add `.contentShape(Rectangle())` first.
+
+Never ship a new `.plain` button, chip, quiz choice, or tappable card without a content shape on that control.
+

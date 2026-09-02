@@ -26,6 +26,10 @@ Set your development team in Signing & Capabilities, then build for an iOS 18+
 simulator or device. The iCloud capability (CloudKit) and camera usage are declared
 in `project.yml`.
 
+## Cursor / agents
+
+SwiftUI `.buttonStyle(.plain)` and `onTapGesture` only hit glyphs unless the control has `.contentShape(Rectangle())` immediately before the style or gesture. Always-on rule: `.cursor/rules/swiftui-tap-targets.mdc`.
+
 ## First tasks after opening in Xcode
 
 1. Build; fix anything the compiler flags (this scaffold was written off-Mac and is
