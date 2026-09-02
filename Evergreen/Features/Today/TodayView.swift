@@ -105,6 +105,7 @@ struct TodayView: View {
                                             Image(systemName: "calendar.badge.plus")
                                                 .foregroundStyle(Theme.accent)
                                         }
+                                        .contentShape(Rectangle())
                                         .buttonStyle(.plain)
                                         .accessibilityLabel("Add \(entry.title) to Calendar")
                                     }
@@ -201,6 +202,7 @@ struct TodayView: View {
                 }
             }
         }
+        .contentShape(Rectangle())
         .buttonStyle(.plain)
     }
 

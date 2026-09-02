@@ -143,6 +143,7 @@ struct TaskListView: View {
                                 .font(.title3)
                                 .foregroundStyle(task.isDone ? Theme.accent : .secondary)
                         }
+                        .contentShape(Rectangle())
                         .buttonStyle(.plain)
 
                         VStack(alignment: .leading, spacing: 2) {

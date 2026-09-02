@@ -136,6 +136,7 @@ struct VaultView: View {
                 )
                 .foregroundStyle(selectedCategory == category ? .white : .primary)
         }
+        .contentShape(Rectangle())
         .buttonStyle(.plain)
     }
 }

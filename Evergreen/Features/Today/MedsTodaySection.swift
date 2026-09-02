@@ -120,6 +120,7 @@ struct MedsTodaySection: View {
             }
             .contentShape(Rectangle())
         }
+        .contentShape(Rectangle())
         .buttonStyle(.plain)
         .accessibilityLabel("\(item.name), \(item.slot.displayName) dose, \(item.isTaken ? "taken" : "not taken")")
     }

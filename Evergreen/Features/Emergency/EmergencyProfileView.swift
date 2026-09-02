@@ -73,6 +73,7 @@ struct EmergencyProfileView: View {
                 } label: {
                     identityCard(recipient)
                 }
+                .contentShape(Rectangle())
                 .buttonStyle(.plain)
             }
 
@@ -92,6 +93,7 @@ struct EmergencyProfileView: View {
                             PillTag(text: allergy.severity.rawValue, color: allergy.severity == .severe ? Theme.alert : .orange)
                         }
                     }
+                    .contentShape(Rectangle())
                     .buttonStyle(.plain)
                 }
                 .onDelete { deleteItems(from: recipient.allergies ?? [], at: $0) }
@@ -111,6 +113,7 @@ struct EmergencyProfileView: View {
                             }
                         }
                     }
+                    .contentShape(Rectangle())
                     .buttonStyle(.plain)
                 }
                 .onDelete { deleteItems(from: recipient.conditions ?? [], at: $0) }
@@ -133,6 +136,7 @@ struct EmergencyProfileView: View {
                             }
                         }
                     }
+                    .contentShape(Rectangle())
                     .buttonStyle(.plain)
                 }
                 .onDelete { deleteItems(from: (recipient.medications ?? []).filter(\.isActive), at: $0) }
@@ -152,6 +156,7 @@ struct EmergencyProfileView: View {
                             }
                         }
                     }
+                    .contentShape(Rectangle())
                     .buttonStyle(.plain)
                 }
                 .onDelete { deleteItems(from: recipient.insurancePolicies ?? [], at: $0) }
@@ -171,6 +176,7 @@ struct EmergencyProfileView: View {
                                     .font(.footnote).foregroundStyle(.secondary)
                             }
                         }
+                        .contentShape(Rectangle())
                         .buttonStyle(.plain)
                         Spacer()
                         if !contact.phone.isEmpty, let url = URL(string: "tel:\(contact.phone.filter(\.isNumber))") {
@@ -219,6 +225,7 @@ struct EmergencyProfileView: View {
             } label: {
                 Image(systemName: "plus.circle.fill")
             }
+            .contentShape(Rectangle())
             .buttonStyle(.plain)
             .foregroundStyle(Theme.accent)
         }
