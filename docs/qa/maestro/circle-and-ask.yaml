@@ -1,0 +1,52 @@
+appId: com.example.evergreen.app
+---
+- launchApp:
+    arguments:
+      demoSeed: "true"
+    permissions:
+      notifications: allow
+      camera: allow
+      microphone: allow
+      photos: allow
+- waitForAnimationToEnd:
+    timeout: 8000
+- tapOn: "Circle"
+- waitForAnimationToEnd
+- takeScreenshot: 36-circle-timeline
+- tapOn: "Tasks"
+- waitForAnimationToEnd
+- takeScreenshot: 37-circle-tasks
+- tapOn: "Members"
+- waitForAnimationToEnd
+- takeScreenshot: 38-circle-members
+- tapOn: "Add"
+- waitForAnimationToEnd
+- takeScreenshot: 39-circle-add-member
+- tapOn:
+    text: "Cancel"
+    optional: true
+- waitForAnimationToEnd
+- tapOn: "Timeline"
+- tapOn: "Add"
+- waitForAnimationToEnd
+- takeScreenshot: 40-circle-new-post
+- tapOn:
+    text: "Cancel"
+    optional: true
+- waitForAnimationToEnd
+- tapOn: "Vault"
+- waitForAnimationToEnd
+- tapOn:
+    text: "..."
+    optional: true
+- tapOn:
+    id: "Ask the vault"
+    optional: true
+- tapOn:
+    text: "Ask the vault"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 42-ask-vault-or-menu
+- tapOn: "Today"
+- waitForAnimationToEnd
+- takeScreenshot: 41-today-final

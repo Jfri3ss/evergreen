@@ -30,10 +30,12 @@ struct EvergreenApp: App {
 
     @State private var subscriptions = SubscriptionManager()
     @State private var appLock = AppLock()
+    @State private var navigation = AppNavigation()
 
     init() {
         // Backstop: clear any exported PDFs that survived a previous session.
         ExportJanitor.sweep()
+        PreviewData.applyLaunchFlagsIfRequested()
     }
 
     var body: some Scene {
@@ -41,7 +43,9 @@ struct EvergreenApp: App {
             RootView()
                 .environment(subscriptions)
                 .environment(appLock)
+                .environment(navigation)
                 .tint(Theme.accent)
+                .background(Theme.canvas)
         }
         .modelContainer(container)
     }

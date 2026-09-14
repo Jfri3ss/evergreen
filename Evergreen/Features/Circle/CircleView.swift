@@ -11,32 +11,36 @@ struct CircleView: View {
         var id: String { rawValue }
     }
 
-    @State private var segment: Segment = .timeline
+    @Environment(AppNavigation.self) private var navigation
     @State private var showingComposer = false
     @State private var showingNewTask = false
     @State private var showingNewMember = false
 
     var body: some View {
+        @Bindable var navigation = navigation
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("Section", selection: $segment) {
+                Picker("Section", selection: $navigation.circleSegment) {
                     ForEach(Segment.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
                 .padding(.bottom, 8)
 
-                switch segment {
-                case .timeline: TimelineListView()
-                case .tasks: TaskListView()
-                case .members: MemberListView()
+                switch navigation.circleSegment {
+                case .timeline:
+                    TimelineListView(onCompose: { showingComposer = true })
+                case .tasks:
+                    TaskListView(onAdd: { showingNewTask = true })
+                case .members:
+                    MemberListView()
                 }
             }
             .navigationTitle("Circle")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        switch segment {
+                        switch navigation.circleSegment {
                         case .timeline: showingComposer = true
                         case .tasks: showingNewTask = true
                         case .members: showingNewMember = true
@@ -44,6 +48,7 @@ struct CircleView: View {
                     } label: {
                         Image(systemName: "plus")
                     }
+                    .accessibilityLabel("Add")
                 }
             }
             .sheet(isPresented: $showingComposer) { TimelineComposerView() }
@@ -54,6 +59,7 @@ struct CircleView: View {
 }
 
 struct TimelineListView: View {
+    var onCompose: () -> Void = {}
     @Query(sort: \TimelineEntry.date, order: .reverse) private var entries: [TimelineEntry]
     @Environment(\.modelContext) private var context
     @State private var calendarDraft: CalendarEventDraft?
@@ -63,7 +69,9 @@ struct TimelineListView: View {
             EmptyStateView(
                 systemImage: "text.bubble",
                 title: "No updates yet",
-                message: "Post updates, appointments, and medication changes so everyone stays on the same page."
+                message: "Post updates, appointments, and medication changes so everyone stays on the same page.",
+                actionTitle: "Post an update",
+                action: onCompose
             )
             Spacer()
         } else {
@@ -121,6 +129,7 @@ struct TimelineListView: View {
 }
 
 struct TaskListView: View {
+    var onAdd: () -> Void = {}
     @Query(sort: \CareTask.createdAt, order: .reverse) private var tasks: [CareTask]
     @Environment(\.modelContext) private var context
 
@@ -129,7 +138,9 @@ struct TaskListView: View {
             EmptyStateView(
                 systemImage: "checklist",
                 title: "No tasks",
-                message: "Add tasks and hand them off — refills, rides, calls. Shared work is lighter work."
+                message: "Add tasks and hand them off — refills, rides, calls. Shared work is lighter work.",
+                actionTitle: "Add a task",
+                action: onAdd
             )
             Spacer()
         } else {
@@ -210,5 +221,6 @@ struct MemberListView: View {
 
 #Preview {
     CircleView()
+        .environment(AppNavigation())
         .modelContainer(PreviewData.container)
 }

@@ -5,7 +5,7 @@ import SwiftUI
 struct PrivacyShieldView: View {
     var body: some View {
         ZStack {
-            Theme.cream.ignoresSafeArea()
+            Theme.canvas.ignoresSafeArea()
             Image(systemName: "tree.fill")
                 .font(.system(size: 56))
                 .foregroundStyle(Theme.accent)
@@ -18,7 +18,7 @@ struct LockScreenView: View {
 
     var body: some View {
         ZStack {
-            Theme.cream.ignoresSafeArea()
+            Theme.canvas.ignoresSafeArea()
             VStack(spacing: 20) {
                 Image(systemName: "lock.fill")
                     .font(.system(size: 44))

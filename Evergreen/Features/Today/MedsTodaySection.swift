@@ -144,7 +144,7 @@ struct MedsTodaySection: View {
         MedsTodayPreviewHost()
             .padding()
     }
-    .background(Color(.systemGroupedBackground))
+    .background(Theme.canvas)
     .modelContainer(PreviewData.container)
 }
 

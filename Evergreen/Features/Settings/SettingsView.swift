@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(NotificationScheduler.slotMinutesKey(.evening)) private var eveningMinutes = 18 * 60
     @AppStorage(NotificationScheduler.slotMinutesKey(.bedtime)) private var bedtimeMinutes = 21 * 60 + 30
     @Query private var recipients: [CareRecipient]
+    @State private var showingPaywall = false
 
     var body: some View {
         NavigationStack {
@@ -56,9 +57,12 @@ struct SettingsView: View {
                             .buttonStyle(.borderedProminent)
                         }
                     } else {
-                        Text("Subscription products load from App Store Connect once configured.")
+                        Text("Pricing appears once the Family Plan is set up in App Store Connect.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                        Button("See Family Plan") {
+                            showingPaywall = true
+                        }
                     }
 
                     Button("Restore purchases") {
@@ -99,6 +103,9 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+            }
+            .sheet(isPresented: $showingPaywall) {
+                PaywallView()
             }
             .task {
                 await subscriptions.loadProducts()

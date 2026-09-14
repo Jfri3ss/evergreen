@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Card<Content: View>: View {
-    var tint: Color = Color(.secondarySystemGroupedBackground)
+    var tint: Color = Theme.card
     @ViewBuilder var content: Content
 
     var body: some View {

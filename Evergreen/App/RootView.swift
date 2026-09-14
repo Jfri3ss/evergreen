@@ -7,6 +7,7 @@ struct RootView: View {
     @State private var showingPaywall = false
 
     @Environment(AppLock.self) private var appLock
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Query private var recipients: [CareRecipient]
 
@@ -39,6 +40,9 @@ struct RootView: View {
                 }
             }
         }
+        .onAppear {
+            PreviewData.seedIfEmpty(into: modelContext)
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
@@ -62,28 +66,44 @@ enum AppTab: Hashable {
     case today, emergency, vault, circle
 }
 
+@Observable
+final class AppNavigation {
+    var tab: AppTab = .today
+    var circleSegment: CircleView.Segment = .timeline
+
+    func openCircle(segment: CircleView.Segment) {
+        circleSegment = segment
+        tab = .circle
+    }
+}
+
 struct MainTabView: View {
-    @State private var selection: AppTab = .today
+    @Environment(AppNavigation.self) private var navigation
 
     var body: some View {
-        TabView(selection: $selection) {
+        @Bindable var navigation = navigation
+        TabView(selection: $navigation.tab) {
             Tab("Today", systemImage: "sun.horizon.fill", value: .today) {
                 TodayView()
             }
+            .accessibilityIdentifier("tab-today")
             Tab("Emergency", systemImage: "cross.case.fill", value: .emergency) {
                 EmergencyProfileView()
             }
+            .accessibilityIdentifier("tab-emergency")
             Tab("Vault", systemImage: "archivebox.fill", value: .vault) {
                 VaultView()
             }
+            .accessibilityIdentifier("tab-vault")
             Tab("Circle", systemImage: "person.3.fill", value: .circle) {
                 CircleView()
             }
+            .accessibilityIdentifier("tab-circle")
         }
         .onOpenURL { url in
             // evergreen://emergency — the widget's one job: get here in one tap.
             if url.host() == "emergency" {
-                selection = .emergency
+                navigation.tab = .emergency
             }
         }
     }
@@ -93,5 +113,6 @@ struct MainTabView: View {
     RootView()
         .environment(SubscriptionManager())
         .environment(AppLock())
+        .environment(AppNavigation())
         .modelContainer(PreviewData.container)
 }

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// First run. The product promise: emergency-ready in ~15 minutes. Every step here
 /// must earn its place — onboarding friction is the documented category killer.
@@ -32,7 +33,7 @@ struct OnboardingView: View {
     struct DraftAllergy: Identifiable {
         let id = UUID()
         var name = ""
-        var severity: AllergySeverity = .moderate
+        var severity: AllergySeverity = .severe
     }
 
     var body: some View {
@@ -46,13 +47,22 @@ struct OnboardingView: View {
                 }
             }
             .padding()
+            .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 if step != .welcome {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Back") {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
                             step = Step(rawValue: step.rawValue - 1) ?? .welcome
+                        } label: {
+                            Label("Back", systemImage: "chevron.left")
                         }
+                        .labelStyle(.titleAndIcon)
+                        .buttonStyle(.plain)
                     }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { hideKeyboard() }
                 }
             }
         }
@@ -88,12 +98,16 @@ struct OnboardingView: View {
                 .font(.evergreenTitle)
             Form {
                 TextField("Their name", text: $parentName)
+                    .textContentType(.name)
+                    .submitLabel(.next)
                 TextField("What you call them (e.g. Mom)", text: $relationshipLabel)
+                    .submitLabel(.next)
                 Toggle("Add date of birth", isOn: $hasBirthDate)
                 if hasBirthDate {
                     DatePicker("Date of birth", selection: $birthDate, displayedComponents: .date)
                 }
                 TextField("Blood type, if known (e.g. O+)", text: $bloodType)
+                    .submitLabel(.done)
             }
             .scrollContentBackground(.hidden)
             Button {
@@ -160,10 +174,11 @@ struct OnboardingView: View {
                 ForEach($allergies) { $allergy in
                     HStack {
                         TextField("Allergy", text: $allergy.name)
-                        Picker("", selection: $allergy.severity) {
+                        Picker("Severity", selection: $allergy.severity) {
                             ForEach(AllergySeverity.allCases) { Text($0.rawValue).tag($0) }
                         }
                         .labelsHidden()
+                        .accessibilityLabel("Severity")
                     }
                 }
                 .onDelete { allergies.remove(atOffsets: $0) }
@@ -206,6 +221,10 @@ struct OnboardingView: View {
         context.insert(organizer)
 
         hasCompletedOnboarding = true
+    }
+
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }
 

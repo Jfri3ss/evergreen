@@ -45,8 +45,11 @@ struct PaywallView: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                 } else {
-                    ProgressView()
-                        .padding(.vertical, 8)
+                    Text("Pricing appears once the Family Plan is set up in App Store Connect.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
                 }
 
                 Button("Not now") { dismiss() }

@@ -43,14 +43,12 @@ struct VaultView: View {
             .navigationTitle("Vault")
             .searchable(text: $searchText, prompt: "Search everything in the vault")
             .toolbar {
-                ToolbarItem(placement: .secondaryAction) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
                         showingAsk = true
                     } label: {
                         Label("Ask the vault", systemImage: "questionmark.bubble")
                     }
-                }
-                ToolbarItem(placement: .primaryAction) {
                     Button {
                         showingScanner = true
                     } label: {

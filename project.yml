@@ -32,6 +32,8 @@ targets:
       path: Evergreen/Info.plist
       properties:
         CFBundleDisplayName: Evergreen
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: Evergreen uses the camera to scan documents, insurance cards, and pill bottles into your family vault.
@@ -69,6 +71,8 @@ targets:
       path: EvergreenWidgets/Info.plist
       properties:
         CFBundleDisplayName: Evergreen
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

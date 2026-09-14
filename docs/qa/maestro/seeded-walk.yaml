@@ -1,0 +1,158 @@
+appId: com.example.evergreen.app
+---
+- launchApp:
+    clearState: true
+    arguments:
+      demoSeed: "true"
+    permissions:
+      notifications: allow
+      camera: allow
+      microphone: allow
+      photos: allow
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "Caring for Mom|Today|Emergency ready|Almost emergency ready"
+    timeout: 15000
+- takeScreenshot: 20-today
+- scroll
+- takeScreenshot: 21-today-scrolled
+- tapOn:
+    text: "Not now"
+    optional: true
+- tapOn:
+    text: "Metformin"
+    optional: true
+- takeScreenshot: 22-today-after-dose-tap
+- tapOn: "Settings"
+- waitForAnimationToEnd
+- takeScreenshot: 23-settings
+- scroll
+- takeScreenshot: 24-settings-scrolled
+- tapOn: "Done"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "At the doctor?"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "At the doctor?"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 25-scribe-consent
+- tapOn:
+    text: "Cancel"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+- waitForAnimationToEnd
+- tapOn: "Emergency"
+- waitForAnimationToEnd
+- takeScreenshot: 26-emergency
+- tapOn:
+    text: "June Alvarez"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 28-emergency-edit-identity
+- tapOn:
+    text: "Cancel"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Penicillin"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 29-emergency-edit-allergy
+- tapOn:
+    text: "Cancel"
+    optional: true
+- waitForAnimationToEnd
+- scroll
+- takeScreenshot: 27-emergency-scrolled
+- tapOn:
+    text: "Metoprolol"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 29b-emergency-edit-med
+- tapOn:
+    text: "Cancel"
+    optional: true
+- waitForAnimationToEnd
+- tapOn: "Share"
+- waitForAnimationToEnd
+- takeScreenshot: 30-emergency-share-menu
+- tapOn:
+    text: "Share as text"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 31-emergency-share-sheet
+- tapOn:
+    text: "Close"
+    optional: true
+- tapOn:
+    point: "50%,6%"
+    optional: true
+- waitForAnimationToEnd
+- tapOn: "Vault"
+- waitForAnimationToEnd
+- takeScreenshot: 32-vault
+- tapOn:
+    text: "Medicare card"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 33-vault-medicare
+- tapOn:
+    text: "Vault"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Ask the vault"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 34-ask-vault
+- tapOn:
+    text: "e.g. What's the Medicare member ID?"
+    optional: true
+- inputText: "What's the Medicare member ID?"
+- tapOn:
+    text: "Ask the Vault"
+    optional: true
+- tapOn: "Ask"
+- waitForAnimationToEnd
+- takeScreenshot: 35-ask-vault-answer
+- tapOn:
+    text: "Done"
+    optional: true
+- waitForAnimationToEnd
+- tapOn: "Circle"
+- waitForAnimationToEnd
+- takeScreenshot: 36-circle-timeline
+- tapOn: "Tasks"
+- waitForAnimationToEnd
+- takeScreenshot: 37-circle-tasks
+- tapOn: "Members"
+- waitForAnimationToEnd
+- takeScreenshot: 38-circle-members
+- tapOn: "Add"
+- waitForAnimationToEnd
+- takeScreenshot: 39-circle-add-member
+- tapOn:
+    text: "Cancel"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Timeline"
+    optional: true
+- tapOn:
+    text: "Add"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 40-circle-new-post
+- tapOn:
+    text: "Cancel"
+    optional: true
+- waitForAnimationToEnd
+- tapOn: "Today"
+- waitForAnimationToEnd
+- takeScreenshot: 41-today-final

@@ -12,6 +12,7 @@ struct TodayView: View {
     @State private var showingSettings = false
     @State private var showingScribe = false
     @State private var calendarDraft: CalendarEventDraft?
+    @Environment(AppNavigation.self) private var navigation
 
     private var recipient: CareRecipient? { recipients.first }
 
@@ -117,21 +118,30 @@ struct TodayView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             SectionHeader(title: "Open tasks", systemImage: "checklist")
                             ForEach(openTasks.prefix(4)) { task in
-                                Card {
-                                    HStack {
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(task.title).font(.evergreenBody)
-                                            if !task.assigneeName.isEmpty {
-                                                Text(task.assigneeName).font(.footnote).foregroundStyle(.secondary)
+                                Button {
+                                    navigation.openCircle(segment: .tasks)
+                                } label: {
+                                    Card {
+                                        HStack {
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(task.title).font(.evergreenBody)
+                                                if !task.assigneeName.isEmpty {
+                                                    Text(task.assigneeName).font(.footnote).foregroundStyle(.secondary)
+                                                }
                                             }
-                                        }
-                                        Spacer()
-                                        if let due = task.dueDate {
-                                            PillTag(text: due.formatted(.dateTime.month(.abbreviated).day()),
-                                                    color: due < .now ? Theme.alert : Theme.accent)
+                                            Spacer()
+                                            if let due = task.dueDate {
+                                                PillTag(text: due.formatted(.dateTime.month(.abbreviated).day()),
+                                                        color: due < .now ? Theme.alert : Theme.accent)
+                                            }
+                                            Image(systemName: "chevron.right")
+                                                .font(.footnote)
+                                                .foregroundStyle(.tertiary)
                                         }
                                     }
                                 }
+                                .buttonStyle(.plain)
+                                .accessibilityHint("Opens Circle tasks")
                             }
                         }
                     }
@@ -155,8 +165,9 @@ struct TodayView: View {
                     }
                 }
                 .padding()
+                .padding(.bottom, 48)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Theme.canvas)
             .navigationTitle(greeting)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -165,6 +176,7 @@ struct TodayView: View {
                     } label: {
                         Image(systemName: "gearshape")
                     }
+                    .accessibilityLabel("Settings")
                 }
             }
             .sheet(isPresented: $showingSettings) {
@@ -202,6 +214,7 @@ struct TodayView: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("visit-scribe")
     }
 
     private func iconName(for kind: CareInsight.Kind) -> String {
@@ -257,5 +270,6 @@ struct TodayView: View {
 #Preview {
     TodayView()
         .environment(SubscriptionManager())
+        .environment(AppNavigation())
         .modelContainer(PreviewData.container)
 }

@@ -12,7 +12,8 @@ final class SubscriptionManager {
     private(set) var familyPlan: Product?
     private(set) var isSubscribed = false
 
-    private var updatesTask: Task<Void, Never>?
+    // nonisolated so deinit can cancel; only touched from init/deinit.
+    nonisolated(unsafe) private var updatesTask: Task<Void, Never>?
 
     init() {
         updatesTask = Task { [weak self] in

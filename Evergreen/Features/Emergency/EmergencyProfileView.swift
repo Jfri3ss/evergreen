@@ -49,6 +49,7 @@ struct EmergencyProfileView: View {
                             }
                         } label: {
                             Label("Share", systemImage: "square.and.arrow.up")
+                                .labelStyle(.titleAndIcon)
                         }
                     }
                 }
@@ -221,6 +222,7 @@ struct EmergencyProfileView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(Theme.accent)
+            .accessibilityLabel("Add \(title)")
         }
     }
 
